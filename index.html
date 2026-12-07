@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <!-- Tối ưu hóa hiển thị chuẩn iPhone, chống zoom ngoài ý muốn và hỗ trợ tai thỏ/Dynamic Island -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Gửi Linh Ngọc của anh ❤️</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Phông chữ lãng mạn, viết tay mềm mại tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Thiết lập biến màu và font chữ */
+        :root {
+            --bg-gradient-1: #fff0f3;
+            --bg-gradient-2: #ffe5ec;
+            --bg-gradient-3: #ffc2d1;
+            --rose-gold: #b76e79;
+            --deep-wine: #6d213c;
+            --cream-paper: #fffdf9;
+            --gold-accent: #d4af37;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh; /* Chiều cao chuẩn trên Safari iOS */
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 50% 30%, var(--bg-gradient-1), var(--bg-gradient-2) 55%, var(--bg-gradient-3) 100%);
+            color: var(--deep-wine);
+            touch-action: pan-y;
+        }
+
+        /* Vùng an toàn cho iPhone (Notch & Home Indicator) */
+        .safe-area-wrapper {
+            padding-top: max(env(safe-area-inset-top), 14px);
+            padding-bottom: max(env(safe-area-inset-bottom), 16px);
+            padding-left: max(env(safe-area-inset-left), 16px);
+            padding-right: max(env(safe-area-inset-right), 16px);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Font chữ nghệ thuật */
+        .font-handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .font-serif-luxury {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Hiệu ứng hạt ánh sáng & cánh hoa bay nền */
+        #ambient-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ================= KHÔNG GIAN 3D CỦA CUỐN ALBUM ================= */
+        .album-stage {
+            flex: 1;
+            width: 100%;
+            max-width: 390px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1600px; /* Tạo chiều sâu 3D chân thực */
+            position: relative;
+        }
+
+        .book-container {
+            width: 88vw;
+            max-width: 340px;
+            height: 64vh;
+            max-height: 520px;
+            min-height: 410px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Gáy sách 3D bên trái tạo cảm giác cuốn album thật */
+        .book-spine {
+            position: absolute;
+            left: -10px;
+            top: 4px;
+            bottom: 4px;
+            width: 18px;
+            background: linear-gradient(90deg, #59182f 0%, #8e3552 45%, #4a1226 100%);
+            border-radius: 8px 2px 2px 8px;
+            box-shadow: -4px 8px 18px rgba(109, 33, 60, 0.35);
+            z-index: 0;
+            transform: translateZ(-4px);
+        }
+
+        /* Các chỉ vàng trên gáy sách */
+        .book-spine::before, .book-spine::after {
+            content: '';
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            height: 3px;
+            background: linear-gradient(90deg, #b8860b, #f9e29c, #b8860b);
+            border-radius: 2px;
+        }
+        .book-spine::before { top: 32px; }
+        .book-spine::after { bottom: 32px; }
+
+        /* Tập giấy dày bên dưới tạo độ khối 3D */
+        .book-thickness {
+            position: absolute;
+            inset: 3px -5px 3px 2px;
+            background: repeating-linear-gradient(
+                90deg,
+                #fdf6ee,
+                #fdf6ee 2px,
+                #ead9ce 3px
+            );
+            border-radius: 4px 16px 16px 4px;
+            box-shadow: 0 20px 35px -10px rgba(109, 33, 60, 0.35),
+                        0 8px 15px -5px rgba(0, 0, 0, 0.15);
+            transform: translateZ(-2px);
+            z-index: 1;
+        }
+
+        /* ================= TỪNG TỜ TRANG ALBUM (LẬT SÁCH 3D) ================= */
+        .album-sheet {
+            position: absolute;
+            inset: 0;
+            transform-origin: left center; /* Bản lề lật nằm ở gáy trái */
+            transform-style: preserve-3d;
+            transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.4s ease;
+            border-radius: 6px 18px 18px 6px;
+            will-change: transform;
+        }
+
+        /* Trạng thái trang đã lật sang trái */
+        .album-sheet.turned {
+            transform: rotateY(-172deg);
+            pointer-events: none;
+        }
+
+        /* Hiệu ứng bóng đổ động khi lật trang */
+        .sheet-shadow {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(90deg, rgba(89, 24, 47, 0.28) 0%, rgba(89, 24, 47, 0.05) 18%, transparent 45%);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* ================= BÌA CUỐN ALBUM ================= */
+        .cover-page {
+            background: linear-gradient(135deg, #7c2441 0%, #58142b 55%, #3d0c1d 100%);
+            border: 1.5px solid rgba(243, 210, 153, 0.45);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 26px 20px;
+            color: #fff6ed;
+            backface-visibility: hidden;
+            overflow: hidden;
+        }
+
+        /* Hoa văn khung viền vàng kim trên bìa */
+        .cover-frame {
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            border-radius: 4px 14px 14px 4px;
+            pointer-events: none;
+        }
+        .cover-frame::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 0.5px dashed rgba(212, 175, 55, 0.35);
+            border-radius: 2px 11px 11px 2px;
+        }
+
+        .gold-text {
+            background: linear-gradient(135deg, #f9e498 0%, #d4af37 50%, #f5d77f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
+        }
+
+        /* ================= TRANG NỘI DUNG & THẺ POLAROID LẬT 2 MẶT 3D ================= */
+        .photo-page-bg {
+            background-color: var(--cream-paper);
+            background-image: 
+                radial-gradient(rgba(183, 110, 121, 0.08) 1px, transparent 0),
+                linear-gradient(180deg, #fffdf9 0%, #fdf4f5 100%);
+            background-size: 18px 18px, 100% 100%;
+            border: 1px solid rgba(183, 110, 121, 0.25);
+            padding: 16px 16px 14px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            backface-visibility: hidden;
+            overflow: hidden;
+        }
+
+        /* Khung chứa thẻ ảnh 3D (Lật 180 độ để xem lời nhắn sau lưng) */
+        .card-flip-perspective {
+            flex: 1;
+            width: 100%;
+            perspective: 1200px;
+            margin: 6px 0;
+            position: relative;
+        }
+
+        .polaroid-card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.75s cubic-bezier(0.34, 1.4, 0.64, 1);
+            cursor: pointer;
+        }
+
+        /* Khi chạm vào ảnh -> lật 180 độ lộ mặt sau */
+        .polaroid-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -6px rgba(109, 33, 60, 0.2),
+                        0 2px 6px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        /* MẶT TRƯỚC TẤM ẢNH (POLAROID) */
+        .card-front {
+            background: #ffffff;
+            padding: 10px 10px 14px 10px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(235, 210, 215, 0.8);
+        }
+
+        .photo-frame {
+            flex: 1;
+            width: 100%;
+            border-radius: 9px;
+            overflow: hidden;
+            position: relative;
+            background: #fce7ec;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        /* Băng dính washi tape trang trí góc ảnh */
+        .washi-tape {
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 74px;
+            height: 20px;
+            background: rgba(255, 182, 193, 0.65);
+            backdrop-filter: blur(2px);
+            border-left: 1px dashed rgba(255, 255, 255, 0.7);
+            border-right: 1px dashed rgba(255, 255, 255, 0.7);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        /* MẶT SAU TẤM ẢNH (BƯU THIẾP LỜI NHẮN VIẾT TAY) */
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(165deg, #fffaf5 0%, #fff0f3 100%);
+            border: 1.5px solid rgba(183, 110, 121, 0.35);
+            padding: 16px 16px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* Đường kẻ dòng thư tình mờ ở mặt sau ảnh */
+        .letter-lines {
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 25px,
+                rgba(183, 110, 121, 0.14) 26px
+            );
+            line-height: 26px;
+        }
+
+        /* Con dấu bưu điện tình yêu góc phải mặt sau */
+        .love-stamp {
+            width: 44px;
+            height: 48px;
+            border: 1.5px dashed #b76e79;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 228, 235, 0.6);
+            transform: rotate(6deg);
+            flex-shrink: 0;
+        }
+
+        /* Hiệu ứng nhịp tim & lấp lánh */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.18); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.12); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(183, 110, 121, 0.45); }
+            50% { box-shadow: 0 0 0 8px rgba(183, 110, 121, 0); }
+        }
+        .btn-pulse {
+            animation: pulseGlow 2.2s infinite;
+        }
+
+        /* Tim bay lên khi bấm nút Yêu anh mãi */
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 2.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.6) rotate(0deg);
+            }
+            50% {
+                opacity: 0.95;
+                transform: translateY(-45vh) scale(1.25) rotate(15deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-90vh) scale(0.9) rotate(-15deg);
+            }
+        }
+
+        /* Thanh cuộn tinh tế nếu lời nhắn dài trên màn hình iPhone nhỏ */
+        .custom-scroll::-webkit-scrollbar {
+            width: 3px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(183, 110, 121, 0.35);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas hiệu ứng ánh sáng & cánh hoa rơi lãng mạn -->
+    <canvas id="ambient-canvas"></canvas>
+
+    <!-- Input ẩn để người dùng chọn ảnh thật từ thư viện iPhone -->
+    <input type="file" id="iphone-photo-input" accept="image/*" class="hidden">
+
+    <div class="safe-area-wrapper">
+        <!-- HEADER: Tiêu đề & Chỉ báo tiến độ 12 trang -->
+        <header class="w-full max-w-sm mx-auto flex flex-col items-center gap-1.5 z-20">
+            <div class="w-full flex items-center justify-between px-1">
+                <button id="btn-home" onclick="goToCover()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white/70 backdrop-blur-md text-[#6d213c] border border-pink-200/80 shadow-sm active:scale-95 transition flex items-center gap-1 opacity-0 pointer-events-none">
+                    <span>📖</span> Bìa sách
+                </button>
+                
+                <div class="text-center">
+                    <span class="text-[11px] uppercase tracking-[0.2em] font-bold text-[#b76e79] block">Our Love Story</span>
+                </div>
+
+                <div id="page-counter" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white/75 backdrop-blur-md text-[#6d213c] border border-pink-200/80 shadow-sm">
+                    Bìa ❤️
+                </div>
+            </div>
+
+            <!-- Thanh chấm tiến độ 12 trang ảnh -->
+            <div id="progress-dots" class="flex items-center justify-center gap-1.5 py-1 opacity-0 transition-opacity duration-300">
+                <!-- Sẽ được render tự động bằng JS -->
+            </div>
+        </header>
+
+        <!-- KHU VỰC CUỐN ALBUM 3D TRUNG TÂM -->
+        <main class="album-stage" id="touch-stage">
+            <div class="book-container" id="book-container">
+                <!-- Gáy sách và độ dày tập giấy -->
+                <div class="book-spine"></div>
+                <div class="book-thickness"></div>
+
+                <!-- Các trang của cuốn album sẽ được render tại đây theo thứ tự chồng lớp 3D -->
+                <div id="sheets-wrapper" class="relative w-full h-full" style="transform-style: preserve-3d;"></div>
+            </div>
+        </main>
+
+        <!-- FOOTER: Hướng dẫn thao tác & Nút điều hướng cảm ứng -->
+        <footer class="w-full max-w-sm mx-auto flex flex-col items-center gap-2.5 z-20">
+            <!-- Gợi ý thao tác trực quan -->
+            <div id="gesture-hint" class="text-[12px] font-medium text-[#7c2441]/85 bg-white/65 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/80 shadow-sm text-center transition-all">
+                ✨ Chạm "Mở Album" để bắt đầu hành trình của tụi mình
+            </div>
+
+            <!-- Thanh điều khiển lật trang -->
+            <div id="nav-controls" class="w-full flex items-center justify-between gap-3 px-2 hidden">
+                <button id="btn-prev" onclick="prevPage()" class="flex-1 py-3 px-4 rounded-2xl bg-white/85 backdrop-blur-md text-[#6d213c] font-bold text-sm border border-pink-200 shadow-md active:scale-95 transition flex items-center justify-center gap-1.5 disabled:opacity-40">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    Trang trước
+                </button>
+
+                <button id="btn-flip-current" onclick="flipCurrentCard()" class="py-3 px-4 rounded-2xl bg-pink-100/90 text-[#8e2949] font-bold text-sm border border-pink-300 shadow-md active:scale-95 transition flex items-center justify-center gap-1.5" title="Lật mặt sau ảnh">
+                    <span>💌</span> Lật ảnh
+                </button>
+
+                <button id="btn-next" onclick="nextPage()" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-[#8e2949] to-[#b76e79] text-white font-bold text-sm shadow-md shadow-pink-900/20 active:scale-95 transition flex items-center justify-center gap-1.5">
+                    Trang sau
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Thông báo nhỏ (Toast) thay cho alert() -->
+    <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 bg-[#58142b]/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl z-50 opacity-0 pointer-events-none transition-all duration-300 backdrop-blur-md border border-pink-300/30">
+        Đã cập nhật ảnh của tụi mình ❤️
+    </div>
+
+    <script>
+        /**
+         * DỮ LIỆU 12 TẤM ẢNH & 12 LỜI NHẮN NHỦ SÂU ĐẬM DÀNH CHO LINH NGỌC ("E IU")
+         * Đã thay thế toàn bộ 12 đường dẫn ảnh mới từ danh sách của bạn.
+         */
+        const albumData = [
+            {
+                id: 1,
+                date: "Chương 01 • Ngày mình gặp gỡ",
+                caption: "Khoảnh khắc thế giới của anh bắt đầu mang tên em",
+                image: "https://files.catbox.moe/9tcz5r.jpg",
+                fallbackHue: "#ffd6e0",
+                noteTitle: "Gửi e iu của anh,",
+                message: "Nếu có ai hỏi anh điều gì đẹp nhất từng xảy ra trong đời, anh sẽ không ngần ngại mà trả lời đó là ngày anh gặp được em. Từ giây phút e iu bước vào cuộc sống của anh, mọi ngày bình thường bỗng hóa dịu dàng và rực rỡ lạ thường."
+            },
+            {
+                id: 2,
+                date: "Chương 02 • Anh thích nhất là nụ cười em",
+                caption: "Nụ cười của e iu là liều thuốc chữa lành mọi mệt mỏi",
+                image: "https://files.catbox.moe/ksn0rp.jpg",
+                fallbackHue: "#ffccd5",
+                noteTitle: "E iu biết không...",
+                message: "Mỗi lần nhìn thấy cục cưng cười, bao nhiêu áp lực ngoài kia của anh đều tan biến hết. Anh chỉ mong sao nụ cười trong trẻo ấy sẽ mãi nở trên môi e iu, còn mọi giông bão ngoài kia cứ để anh đứng trước che chở cho em."
+            },
+            {
+                id: 3,
+                date: "Chương 03 • Những buổi hẹn hò",
+                caption: "Chỉ cần đi cạnh e iu, đi đâu cũng là thiên đường",
+                image: "https://files.catbox.moe/33snyv.jpg",
+                fallbackHue: "#f8ad9d",
+                noteTitle: "Nhớ những chiều bên nhau,",
+                message: "Anh thích cảm giác được đèo e iu qua từng con phố, nghe em ríu rít kể đủ thứ chuyện trên đời. Chẳng cần đi đâu xa hoa, chỉ cần tay e iu đan chặt vào tay anh, khoảnh khắc ấy với anh đã là hạnh phúc trọn vẹn nhất rồi."
+            },
+            {
+                id: 4,
+                date: "Chương 04 • Mãi tay trong tay",
+                caption: "Vừa mới xa nhau một chút mà anh đã nhớ e iu rồi",
+                image: "https://files.catbox.moe/3zx710.jpg",
+                fallbackHue: "#fbc4ab",
+                noteTitle: "Linh Ngọc à,",
+                message: "Có những đêm nằm đọc lại tin nhắn của hai đứa mà anh cứ tủm tỉm cười một mình. Yêu e iu rồi anh mới hiểu thế nào là 'nhớ một người đến mức chỉ muốn chạy ngay đến ôm thật chặt'. E iu là thói quen ngọt ngào nhất mà anh chẳng bao giờ muốn cai."
+            },
+            {
+                id: 5,
+                date: "Chương 05 • Sự dịu dàng của em",
+                caption: "Cảm ơn e iu vì đã luôn thấu hiểu và thương anh",
+                image: "https://files.catbox.moe/4f37zh.jpg",
+                fallbackHue: "#ffdab9",
+                noteTitle: "Cảm ơn e iu thật nhiều,",
+                message: "Cảm ơn Linh Ngọc vì đã không chỉ là người yêu, mà còn là người bạn tri kỷ luôn lắng nghe, bao dung và ở bên anh ngay cả những lúc anh yếu lòng hay nóng giận. Sự dịu dàng của e iu khiến anh muốn trở thành phiên bản tốt đẹp nhất của chính mình."
+            },
+            {
+                id: 6,
+                date: "Chương 06 • Những cái ôm ấm áp",
+                caption: "Nơi bình yên nhất của anh là vòng tay em",
+                image: "https://files.catbox.moe/1pphsm.jpg",
+                fallbackHue: "#ffcad4",
+                noteTitle: "Mỗi khi ôm e iu,",
+                message: "Anh luôn muốn thời gian ngừng trôi mỗi lần được ôm trọn e iu vào lòng. Nhịp tim em đập gần ngay tim anh, ấm áp đến lạ. Dù thế giới ngoài kia có rộng lớn và vội vã đến đâu, trong vòng tay anh luôn có một chỗ dành riêng cho e iu."
+            },
+            {
+                id: 7,
+                date: "Chương 07 • Cùng nhau trưởng thành",
+                caption: "Dù có ra sao thì vẫn chọn nắm chặt tay",
+                image: "https://files.catbox.moe/7rpte0.jpg",
+                fallbackHue: "#f4acb7",
+                noteTitle: "Thương e iu lắm,",
+                message: "Chúng mình rồi sẽ có những lúc bất đồng hay hờn dỗi vu vơ, nhưng e iu nhớ nhé: anh chưa từng và sẽ không bao giờ buông tay em, anh qua hàng ngày anh càng yêu em nhiều hơn. Sau tất cả, người anh muốn dỗ dành, muốn làm hòa và muốn giữ lại bên đời chỉ có mình em thôi."
+            },
+            {
+                id: 8,
+                date: "Chương 08 • Mãi mãi một tình yêu",
+                caption: "Trong tim anh, luôn luôn chỉ một mình em",
+                image: "https://files.catbox.moe/68v0bo.jpg",
+                fallbackHue: "#ffccd5",
+                noteTitle: "Gửi công chúa của anh,",
+                message: "Cho dù mình có già hay còn trẻ, dù bấp bênh hay ổn định, dù có vấn đề gì xảy ra giữa 2 đứa mình thì anh luôn luôn muốn mình giải quyết một cách hợp lý và mãi mãi bên nhau."
+            },
+            {
+                id: 9,
+                date: "Chương 09 • Những điều nhỏ bé",
+                caption: "Anh nhớ từng sở thích nhỏ nhất của e iu",
+                image: "https://files.catbox.moe/ojvea8.jpg",
+                fallbackHue: "#ffe5ec",
+                noteTitle: "E iu của anh ơi,",
+                message: "Anh thích ghi nhớ mọi thói quen nhỏ của Linh Ngọc: món em thích ăn, điều làm em vui, hay những lúc em giận hờn vu vơ. Yêu sâu đậm không phải là lời hứa xa xôi, mà là từng chút quan tâm anh dành cho e iu mỗi ngày."
+            },
+            {
+                id: 10,
+                date: "Chương 10 • Bầu trời bình yên",
+                caption: "Có e iu ở bên, mùa đông cũng hóa nắng ấm",
+                image: "https://files.catbox.moe/nli7wq.jpg",
+                fallbackHue: "#ffc2d1",
+                noteTitle: "Linh Ngọc thương mến,",
+                message: "Trước khi gặp em, anh từng nghĩ mình có thể một mình đi qua mọi thứ. Nhưng từ khi có e iu, anh mới nhận ra có một người để thương, để lo lắng và cùng chia sẻ buồn vui khiến cuộc đời này ý nghĩa hơn gấp ngàn lần."
+            },
+            {
+                id: 11,
+                date: "Chương 11 • Giấc mơ sang năm (2027)",
+                caption: "Mọi kế hoạch tương lai của anh đều có hình bóng e iu",
+                image: "https://files.catbox.moe/bv817n.jpg",
+                fallbackHue: "#ffb3c6",
+                noteTitle: "Hứa với anh nhé e iu,",
+                message: "Trong tất cả những dự định tương lai của anh, vị trí đẹp nhất luôn dành sẵn cho em iu. Anh muốn cùng e iu đi qua thật nhiều mùa xuân, cùng xây một mái ấm nhỏ tràn ngập tiếng cười, nơi mỗi sáng thức dậy người đầu tiên anh thấy là em."
+            },
+            {
+                id: 12,
+                date: "Chương 12 • Ánh mắt si tình",
+                caption: "Trong mắt anh, cục cưng luôn là cô gái xinh đẹp nhất",
+                image: "https://files.catbox.moe/qo39pz.png",
+                fallbackHue: "#ff8fab",
+                noteTitle: "Lời cuối cho cuốn album này,",
+                message: "Dù là lúc e iu trang điểm lộng lẫy hay lúc mặt mộc giản dị ở bên anh, thì trong mắt anh, em yêu vẫn luôn tỏa sáng theo cách riêng không ai sánh bằng. Anh đã lỡ say ánh mắt ấy mất rồi, và anh nguyện say cả một đời này. 12 trang ảnh này chỉ gói gọn một phần nhỏ tình cảm anh dành cho e iu, vì tình yêu anh dành cho Linh Ngọc vẫn đang lớn lên từng giây từng phút. Cảm ơn e iu đã đến và làm cả thế giới của anh. Anh yêu Linh Ngọc nhiều hơn tất cả những gì anh có thể nói thành lời! ❤️"
+            }
+        ];
+
+        // Trạng thái hiện tại của cuốn album:
+        // 0 = Trang bìa
+        // 1..12 = Trang ảnh số 1 đến 12
+        // 13 = Trang thư kết thúc (Bìa sau bên trong)
+        let currentPageIndex = 0;
+        const totalPhotoPages = albumData.length; // 12 trang ảnh
+        const totalSheets = totalPhotoPages + 2; // Bìa trước (0) + 12 trang ảnh (1..12) + Trang kết (13)
+        let activeUploadIndex = null;
+
+        // Khởi tạo ứng dụng khi tải trang xong
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedPhotos();
+            renderAlbumSheets();
+            renderProgressDots();
+            initTouchGestures();
+            initAmbientParticles();
+            updateUIState();
+        });
+
+        // Tải ảnh đã lưu trong localStorage (nếu người dùng từng thay ảnh trên iPhone)
+        function loadSavedPhotos() {
+            try {
+                const saved = localStorage.getItem('linh_ngoc_album_photos');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    albumData.forEach((item, idx) => {
+                        if (parsed[idx]) {
+                            item.image = parsed[idx];
+                        }
+                    });
+                }
+            } catch (e) {
+                console.warn('Không thể đọc bộ nhớ cục bộ:', e);
+            }
+        }
+
+        // Lưu ảnh tùy chỉnh vào localStorage
+        function saveCustomPhoto(index, dataUrl) {
+            try {
+                const saved = JSON.parse(localStorage.getItem('linh_ngoc_album_photos') || '{}');
+                saved[index] = dataUrl;
+                localStorage.setItem('linh_ngoc_album_photos', JSON.stringify(saved));
+            } catch (e) {
+                // Nếu dung lượng ảnh lớn vượt quá localStorage thì vẫn hiển thị trong phiên hiện tại
+                console.warn('Ảnh dung lượng lớn, hiển thị tạm thời:', e);
+            }
+        }
+
+        // Tạo ảnh SVG fallback nghệ thuật nếu ảnh mạng lỗi
+        function getFallbackSVG(index, title) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffe5ec"/>
+                        <stop offset="50%" stop-color="#ffc2d1"/>
+                        <stop offset="100%" stop-color="#ffb3c6"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="700" fill="url(#g)"/>
+                <circle cx="300" cy="300" r="140" fill="rgba(255,255,255,0.35)"/>
+                <text x="300" y="315" font-size="90" text-anchor="middle">❤️</text>
+                <text x="300" y="400" font-family="sans-serif" font-size="24" font-weight="bold" fill="#6d213c" text-anchor="middle">Kỷ niệm #${index}</text>
+                <text x="300" y="435" font-family="sans-serif" font-size="18" fill="#8e2949" text-anchor="middle">Linh Ngọc &amp; Anh</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        // Render toàn bộ các tờ trong cuốn album 3D
+        function renderAlbumSheets() {
+            const wrapper = document.getElementById('sheets-wrapper');
+            wrapper.innerHTML = '';
+
+            // 1. TRANG BÌA CUỐN ALBUM (Index = 0)
+            const coverSheet = document.createElement('div');
+            coverSheet.className = 'album-sheet cover-page';
+            coverSheet.dataset.sheetIndex = 0;
+            coverSheet.style.zIndex = totalSheets + 5;
+            coverSheet.innerHTML = `
+                <div class="cover-frame"></div>
+                
+                <div class="w-full text-center mt-2 z-10">
+                    <span class="inline-block text-[11px] uppercase tracking-[0.28em] text-[#f5d77f]/90 border-b border-[#d4af37]/40 pb-1">
+                        Kỷ Niệm Đôi Ta
+                    </span>
+                </div>
+
+                <div class="flex flex-col items-center text-center my-auto px-2 z-10">
+                    <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-[#d4af37]/30 to-pink-300/20 border border-[#f5d77f]/60 flex items-center justify-center mb-4 shadow-lg animate-heartbeat">
+                        <span class="text-4xl">💝</span>
+                    </div>
+                    
+                    <p class="font-serif-luxury italic text-lg text-pink-200/90 mb-1">Dành tặng người con gái anh thương</p>
+                    <h1 class="font-handwriting text-5xl font-bold gold-text leading-tight py-1">
+                        Linh Ngọc
+                    </h1>
+                    <div class="flex items-center gap-2 my-2">
+                        <span class="h-[1px] w-8 bg-[#d4af37]/60"></span>
+                        <span class="text-xs uppercase tracking-widest text-[#f9e498] font-semibold">E Iu Của Anh</span>
+                        <span class="h-[1px] w-8 bg-[#d4af37]/60"></span>
+                    </div>
+                    <p class="text-xs text-pink-100/80 leading-relaxed mt-2 max-w-[230px]">
+                        Từ ngày gặp em. Thế giới của anh dường như thay đổi.
+                    </p>
+                </div>
+
+                <button onclick="nextPage()" class="z-10 mb-1 px-7 py-3 rounded-full bg-gradient-to-r from-[#f5d77f] via-[#e6c15c] to-[#d4af37] text-[#4a1226] font-bold text-sm shadow-lg shadow-black/30 active:scale-95 transition flex items-center gap-2 btn-pulse">
+                    <span>Mở Album Tình Yêu</span>
+                    <span>❤️</span>
+                </button>
+            `;
+            wrapper.appendChild(coverSheet);
+
+            // 2. 12 TRANG ẢNH (Index = 1 .. 12)
+            albumData.forEach((item, idx) => {
+                const pageNum = idx + 1;
+                const sheet = document.createElement('div');
+                sheet.className = 'album-sheet photo-page-bg';
+                sheet.dataset.sheetIndex = pageNum;
+                sheet.style.zIndex = (totalSheets + 5) - pageNum;
+
+                const fallbackSrc = getFallbackSVG(pageNum, item.caption);
+
+                sheet.innerHTML = `
+                    <div class="sheet-shadow"></div>
+                    
+                    <!-- Tiêu đề nhỏ trên trang giấy -->
+                    <div class="flex items-center justify-between text-[11px] font-bold text-[#9e3b5a] px-0.5">
+                        <span>${item.date}</span>
+                        <span class="bg-pink-100 text-[#7c2441] px-2 py-0.5 rounded-full border border-pink-200">
+                            ${pageNum} / ${totalPhotoPages}
+                        </span>
+                    </div>
+
+                    <!-- Thẻ Polaroid 3D có thể chạm để lật 180 độ xem mặt sau -->
+                    <div class="card-flip-perspective">
+                        <div class="polaroid-card-inner" id="card-inner-${pageNum}" onclick="toggleCardFlip(${pageNum}, event)">
+                            
+                            <!-- MẶT TRƯỚC: BỨC ẢNH POLAROID -->
+                            <div class="card-face card-front">
+                                <div class="washi-tape"></div>
+                                
+                                <div class="photo-frame group">
+                                    <img id="photo-img-${idx}" src="${item.image}" alt="Kỷ niệm ${pageNum}" onerror="this.onerror=null;this.src='${fallbackSrc}';">
+                                    
+                                    <!-- Nút thay ảnh thật từ iPhone -->
+                                    <button onclick="triggerPhotoUpload(${idx}, event)" class="absolute top-2.5 right-2.5 bg-black/55 hover:bg-black/75 backdrop-blur-md text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full border border-white/30 shadow-md active:scale-90 transition flex items-center gap-1 z-20">
+                                        <span>📷</span> Thay ảnh
+                                    </button>
+
+                                    <!-- Nhãn gợi ý chạm lật mặt sau -->
+                                    <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 bg-white/85 backdrop-blur-md text-[#6d213c] text-[11px] font-bold px-3 py-1 rounded-full shadow-sm border border-pink-200/80 whitespace-nowrap flex items-center gap-1 pointer-events-none">
+                                        <span>💌</span> Chạm ảnh xem lời nhắn
+                                    </div>
+                                </div>
+
+                                <div class="pt-2.5 pb-0.5 px-1 text-center">
+                                    <p class="font-handwriting text-[21px] leading-snug text-[#58142b] font-bold">
+                                        "${item.caption}"
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- MẶT SAU: LỜI NHẮN NHỦ TỪ ANH GỬI LINH NGỌC -->
+                            <div class="card-face card-back">
+                                <div class="flex items-start justify-between gap-2 border-b border-pink-200/80 pb-2">
+                                    <div>
+                                        <span class="text-[10px] uppercase tracking-widest text-[#b76e79] font-bold block">
+                                            Mặt sau tấm ảnh #${pageNum}
+                                        </span>
+                                        <h3 class="font-handwriting text-2xl font-bold text-[#6d213c] mt-0.5">
+                                            ${item.noteTitle}
+                                        </h3>
+                                    </div>
+                                    <div class="love-stamp">
+                                        <span class="text-base leading-none">❤️</span>
+                                        <span class="text-[8px] font-bold text-[#8e2949] uppercase mt-1">Forever</span>
+                                    </div>
+                                </div>
+
+                                <!-- Nội dung lời nhắn ngọt ngào -->
+                                <div class="flex-1 my-2 overflow-y-auto custom-scroll pr-1 flex items-center">
+                                    <p class="letter-lines text-[14.5px] font-medium text-[#4a1526] text-justify">
+                                        ${item.message}
+                                    </p>
+                                </div>
+
+                                <div class="pt-1.5 border-t border-pink-200/70 flex items-center justify-between">
+                                    <span class="text-[11px] text-[#9e3b5a] font-semibold flex items-center gap-1">
+                                        <span>🔄</span> Chạm để quay lại ảnh
+                                    </span>
+                                    <span class="font-handwriting text-lg font-bold text-[#7c2441]">
+                                        Yêu e iu ❤️
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Chữ ký chân trang nhỏ -->
+                    <div class="text-center text-[11px] text-[#b76e79] font-semibold">
+                        Dành riêng cho Linh Ngọc • E Iu của anh
+                    </div>
+                `;
+                wrapper.appendChild(sheet);
+            });
+
+            // 3. TRANG KẾT THÚC SAU 12 TẤM ẢNH (Index = 13)
+            const endSheet = document.createElement('div');
+            endSheet.className = 'album-sheet photo-page-bg';
+            endSheet.dataset.sheetIndex = totalPhotoPages + 1;
+            endSheet.style.zIndex = 1;
+            endSheet.innerHTML = `
+                <div class="sheet-shadow"></div>
+                <div class="h-full flex flex-col items-center justify-between text-center py-3 px-2">
+                    <div class="mt-1">
+                        <span class="text-xs uppercase tracking-[0.2em] text-[#b76e79] font-bold">Trang cuối • Khởi đầu mới</span>
+                    </div>
+
+                    <div class="bg-white/85 backdrop-blur-sm rounded-2xl p-5 border border-pink-200 shadow-md my-auto">
+                        <div class="text-4xl mb-2 animate-heartbeat">💑</div>
+                        <h2 class="font-handwriting text-3xl font-bold text-[#6d213c] mb-2">
+                            Gửi Linh Ngọc của anh!
+                        </h2>
+                        <p class="text-[13.5px] leading-relaxed text-[#58142b] font-medium">
+                            Cuốn album nhỏ này có thể khép lại ở trang thứ 12, nhưng câu chuyện tình yêu của anh và <strong class="text-[#8e2949]">e iu</strong> thì sẽ viết tiếp mãi không bao giờ dừng lại.
+                        </p>
+                        <p class="font-handwriting text-2xl font-bold text-[#9e2b4d] mt-3">
+                            Anh yêu em nhiều lắmmmmmmm, Linh Ngọc đáng iuuuuuu của anh! ❤️
+                        </p>
+                    </div>
+
+                    <div class="w-full flex flex-col gap-2.5 mb-1">
+                        <button onclick="burstLoveHearts(event)" class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-[#b91c48] via-[#d6336c] to-[#e64980] text-white font-bold text-sm shadow-lg shadow-pink-600/30 active:scale-95 transition flex items-center justify-center gap-2 btn-pulse">
+                            <span>Mãi bên nhau em nhé! ❤️</span>
+                        </button>
+                        <button onclick="goToCover()" class="w-full py-2.5 px-4 rounded-xl bg-white/80 text-[#6d213c] font-semibold text-xs border border-pink-200 active:scale-95 transition">
+                            ↺ Xem lại album từ đầu
+                        </button>
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(endSheet);
+        }
+
+        // Render 12 chấm tiến độ trên header
+        function renderProgressDots() {
+            const container = document.getElementById('progress-dots');
+            container.innerHTML = '';
+            for (let i = 1; i <= totalPhotoPages; i++) {
+                const dot = document.createElement('button');
+                dot.className = 'h-1.5 rounded-full transition-all duration-300 bg-[#b76e79]/30 w-2';
+                dot.ariaLabel = `Trang ${i}`;
+                dot.onclick = () => goToPage(i);
+                container.appendChild(dot);
+            }
+        }
+
+        // Lật mặt trước / mặt sau của tấm ảnh Polaroid hiện tại
+        function toggleCardFlip(pageNum, event) {
+            if (event) event.stopPropagation();
+            if (pageNum !== currentPageIndex) return;
+            
+            const cardInner = document.getElementById(`card-inner-${pageNum}`);
+            if (cardInner) {
+                cardInner.classList.toggle('is-flipped');
+                // Rung phản hồi nhẹ trên thiết bị hỗ trợ
+                if (navigator.vibrate) navigator.vibrate(15);
+            }
+        }
+
+        function flipCurrentCard() {
+            if (currentPageIndex >= 1 && currentPageIndex <= totalPhotoPages) {
+                toggleCardFlip(currentPageIndex);
+            }
+        }
+
+        // Mở trình chọn ảnh từ thư viện iPhone
+        function triggerPhotoUpload(photoIndex, event) {
+            event.stopPropagation(); // Không kích hoạt lật thẻ khi bấm nút Thay ảnh
+            activeUploadIndex = photoIndex;
+            const input = document.getElementById('iphone-photo-input');
+            input.value = '';
+            input.click();
+        }
+
+        // Xử lý nén và hiển thị ảnh người dùng chọn từ iPhone
+        document.getElementById('iphone-photo-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file || activeUploadIndex === null) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    // Nén nhẹ kích thước ảnh để mượt trên Safari iPhone và lưu được nhiều ảnh
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 900;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    albumData[activeUploadIndex].image = compressedUrl;
+                    
+                    const imgEl = document.getElementById(`photo-img-${activeUploadIndex}`);
+                    if (imgEl) imgEl.src = compressedUrl;
+
+                    saveCustomPhoto(activeUploadIndex, compressedUrl);
+                    showToast('Đã lưu ảnh kỷ niệm của tụi mình ❤️');
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Chuyển tới trang kế tiếp
+        function nextPage() {
+            if (currentPageIndex < totalPhotoPages + 1) {
+                goToPage(currentPageIndex + 1);
+            }
+        }
+
+        // Quay lại trang trước
+        function prevPage() {
+            if (currentPageIndex > 0) {
+                goToPage(currentPageIndex - 1);
+            }
+        }
+
+        // Quay về trang bìa
+        function goToCover() {
+            goToPage(0);
+        }
+
+        // Hàm điều hướng lật trang 3D chính xác
+        function goToPage(targetIndex) {
+            if (targetIndex < 0 || targetIndex > totalPhotoPages + 1) return;
+            currentPageIndex = targetIndex;
+
+            const sheets = document.querySelectorAll('.album-sheet');
+            sheets.forEach((sheet) => {
+                const idx = parseInt(sheet.dataset.sheetIndex, 10);
+                if (idx < currentPageIndex) {
+                    sheet.classList.add('turned');
+                    // Đặt lại mặt trước cho các ảnh đã lật qua
+                    const innerCard = sheet.querySelector('.polaroid-card-inner');
+                    if (innerCard) innerCard.classList.remove('is-flipped');
+                } else {
+                    sheet.classList.remove('turned');
+                }
+            });
+
+            if (navigator.vibrate) navigator.vibrate(10);
+            updateUIState();
+        }
+
+        // Cập nhật giao diện thanh tiến độ, nút bấm và hướng dẫn
+        function updateUIState() {
+            const counter = document.getElementById('page-counter');
+            const dotsWrapper = document.getElementById('progress-dots');
+            const dots = dotsWrapper.children;
+            const navControls = document.getElementById('nav-controls');
+            const btnHome = document.getElementById('btn-home');
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnFlip = document.getElementById('btn-flip-current');
+            const hint = document.getElementById('gesture-hint');
+
+            if (currentPageIndex === 0) {
+                counter.textContent = 'Bìa ❤️';
+                dotsWrapper.classList.add('opacity-0');
+                navControls.classList.add('hidden');
+                btnHome.classList.add('opacity-0', 'pointer-events-none');
+                hint.innerHTML = '✨ Chạm <b>"Mở Album Tình Yêu"</b> hoặc vuốt sang trái';
+            } else if (currentPageIndex >= 1 && currentPageIndex <= totalPhotoPages) {
+                counter.textContent = `Ảnh ${currentPageIndex} / ${totalPhotoPages}`;
+                dotsWrapper.classList.remove('opacity-0');
+                navControls.classList.remove('hidden');
+                btnHome.classList.remove('opacity-0', 'pointer-events-none');
+                btnPrev.disabled = false;
+                btnNext.disabled = false;
+                btnFlip.classList.remove('hidden');
+                btnNext.innerHTML = currentPageIndex === totalPhotoPages 
+                    ? 'Lời kết <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>'
+                    : 'Trang sau <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>';
+                hint.innerHTML = '💌 Chạm vào ảnh đọc lời nhắn • Vuốt ngang lật trang';
+            } else {
+                counter.textContent = 'Yêu Em ❤️';
+                dotsWrapper.classList.remove('opacity-0');
+                navControls.classList.remove('hidden');
+                btnHome.classList.remove('opacity-0', 'pointer-events-none');
+                btnPrev.disabled = false;
+                btnNext.disabled = true;
+                btnFlip.classList.add('hidden');
+                hint.innerHTML = '💖 Mãi bên nhau nhé Linh Ngọc của anh!';
+            }
+
+            // Cập nhật trạng thái chấm tiến độ
+            for (let i = 0; i < dots.length; i++) {
+                if (i + 1 === currentPageIndex) {
+                    dots[i].className = 'h-1.5 rounded-full transition-all duration-300 bg-[#8e2949] w-5';
+                } else if (i + 1 < currentPageIndex) {
+                    dots[i].className = 'h-1.5 rounded-full transition-all duration-300 bg-[#b76e79] w-2';
+                } else {
+                    dots[i].className = 'h-1.5 rounded-full transition-all duration-300 bg-[#b76e79]/30 w-2';
+                }
+            }
+        }
+
+        // Hỗ trợ thao tác vuốt cảm ứng (Swipe trái/phải) mượt mà trên iPhone
+        function initTouchGestures() {
+            const stage = document.getElementById('touch-stage');
+            const book = document.getElementById('book-container');
+            let startX = 0;
+            let startY = 0;
+            let isSwiping = false;
+
+            stage.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                isSwiping = true;
+            }, { passive: true });
+
+            stage.addEventListener('touchmove', (e) => {
+                if (!isSwiping || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - startX;
+                const deltaY = e.touches[0].clientY - startY;
+
+                // Hiệu ứng nghiêng nhẹ cuốn sách theo ngón tay khi vuốt ngang
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 12) {
+                    const tilt = Math.max(-8, Math.min(8, deltaX * 0.04));
+                    book.style.transform = `rotateY(${tilt}deg)`;
+                }
+            }, { passive: true });
+
+            stage.addEventListener('touchend', (e) => {
+                book.style.transform = 'rotateY(0deg)';
+                if (!isSwiping) return;
+                isSwiping = false;
+
+                const endX = e.changedTouches[0].clientX;
+                const endY = e.changedTouches[0].clientY;
+                const diffX = endX - startX;
+                const diffY = endY - startY;
+
+                // Xác nhận thao tác vuốt ngang rõ ràng (> 45px)
+                if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY) * 1.2) {
+                    if (diffX < 0) {
+                        // Vuốt từ phải sang trái -> Lật sang trang kế tiếp
+                        nextPage();
+                    } else {
+                        // Vuốt từ trái sang phải -> Quay lại trang trước
+                        prevPage();
+                    }
+                }
+            }, { passive: true });
+        }
+
+        // Hiệu ứng bùng nổ trái tim bay lên khi bấm nút "Yêu anh mãi ❤️"
+        function burstLoveHearts(event) {
+            if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
+            const emojis = ['❤️', '💖', '💕', '💗', '🌹', '🥰'];
+            const count = 26;
+
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    heart.style.left = (10 + Math.random() * 80) + 'vw';
+                    heart.style.bottom = (5 + Math.random() * 20) + 'vh';
+                    heart.style.fontSize = (20 + Math.random() * 22) + 'px';
+                    document.body.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 2700);
+                }, i * 65);
+            }
+            showToast('Anh cũng yêu Linh Ngọc mãi mãi! ❤️');
+        }
+
+        // Hiển thị thông báo nhỏ mượt mà
+        function showToast(text) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = text;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        // Hiệu ứng hạt ánh sáng vàng hồng & cánh hoa rơi nhẹ ở nền
+        function initAmbientParticles() {
+            const canvas = document.getElementById('ambient-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            const particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            for (let i = 0; i < 28; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: 2 + Math.random() * 4.5,
+                    speedY: 0.25 + Math.random() * 0.55,
+                    speedX: (Math.random() - 0.5) * 0.4,
+                    alpha: 0.25 + Math.random() * 0.45,
+                    isHeart: i % 5 === 0
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.y -= p.speedY;
+                    p.x += Math.sin(p.y * 0.015) * 0.35 + p.speedX;
+
+                    if (p.y < -15) {
+                        p.y = height + 15;
+                        p.x = Math.random() * width;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    if (p.isHeart) {
+                        ctx.font = `${p.r * 3.2}px serif`;
+                        ctx.fillStyle = '#e6396b';
+                        ctx.fillText('♥', p.x, p.y);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
